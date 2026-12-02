@@ -21,12 +21,19 @@
   --ui-faixa-cartao: #b8c8ff; /* faixa na base dos cartões */
 }
 
-/* ---------- TAMANHO DO TEXTO (tudo em rem acompanha) ---------- */
-html[data-tamanho="0"] { font-size: 87.5%; }
-html[data-tamanho="1"] { font-size: 100%; }
-html[data-tamanho="2"] { font-size: 112.5%; }
-html[data-tamanho="3"] { font-size: 125%; }
-html[data-tamanho="4"] { font-size: 150%; }
+/* ---------- TAMANHO DO TEXTO ----------
+   Agora é feito pelo acessibilidade.js: ele multiplica o font-size de cada
+   elemento com texto (em px, rem, vw... tanto faz) pela escala escolhida
+   (87,5% / 100% / 112,5% / 125% / 150%). Antes, mexer no font-size do <html>
+   só afetava o que estava em rem, e como largura/margem/imagens também
+   usam rem, o efeito parecia um "zoom" em alguns itens.
+   O JS também publica a escala em --escala-texto (1 = normal), caso você
+   queira usá-la direto no CSS: font-size: calc(2vw * var(--escala-texto, 1)); */
+
+/* desliga transições por 1 frame enquanto o JS recalcula os tamanhos */
+html.acess-sem-transicao *,
+html.acess-sem-transicao *::before,
+html.acess-sem-transicao *::after { transition: none !important; }
 
 /* ---------- MODO ESCURO ----------
    Fundo #14162b. Contraste (WCAG) de cada cor da paleta sobre ele:
@@ -208,6 +215,17 @@ html[data-tema="escuro"] .aj-cadeado rect[fill] { fill: #14162b; }
 /* ícone "i" (imagem preta): vira branco */
 html[data-tema="escuro"] .ajuda__ex-img img[src*="botaoajuda"] { filter: invert(1); }
 
+/* ---------- CONTRASTE INVERTIDO ----------
+   Inverte todas as cores da página (fundo claro vira escuro e vice-versa; fotos e
+   ilustrações também). Funciona junto com os modos claro/escuro e com as paletas de cor.
+   O filtro vai no <html> para os elementos fixos (cabeçalho, painel) continuarem no lugar.
+   Para manter os matizes da marca (azul continua azul), troque por:
+   filter: invert(1) hue-rotate(180deg);   e, se quiser fotos naturais, acrescente abaixo:
+   html[data-contraste="invertido"] img { filter: invert(1) hue-rotate(180deg); } */
+html[data-contraste="invertido"] {
+  filter: invert(1);
+}
+
 /* ========== BOTÃO DE FERRAMENTAS ========== */
 .acess-botao {
   position: fixed;
@@ -246,6 +264,9 @@ html[data-tema="escuro"] .ajuda__ex-img img[src*="botaoajuda"] { filter: invert(
   border: 3px solid var(--azul);
   box-shadow: 4px 4px 0 var(--azul);
   font-family: "Montserrat", sans-serif;
+  /* o painel cresce conforme os grupos; em telas baixas ganha rolagem em vez de sair da tela */
+  max-height: calc(100vh - 5.75rem);
+  overflow-y: auto;
 }
 .acess-painel[hidden] { display: none; }
 
